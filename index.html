@@ -108,17 +108,17 @@ header{height:62px;background:#fff;border-bottom:1px solid #e8e8e8;display:flex;
 
 <script>
 const members=[
- {id:"yuna",name:"노유나",status:"DECEASED",bio:"그냥 평범한 하루를 보내고 싶어.",initial:"유"},
+ {id:"yuna",name:"노유나",status:"DECEASED",bio:"그냥 평범한 하루를 보내고 싶어.",initial:"노"},
  {id:"haram",name:"유하람",status:"ACTIVE",bio:"",initial:"람"},
- {id:"jiwoo",name:"이지우",status:"DECEASED",bio:"",initial:"지"},
- {id:"ian",name:"이안",status:"DECEASED",bio:"",initial:"안"}
+ {id:"jiwoo",name:"김주은",status:"DECEASED",bio:"",initial:"주"},
+ {id:"ian",name:"정이안",status:"DECEASED",bio:"",initial:"잉"}
 ];
 
 const initialPosts=[
- {id:1,user:"yuna",time:"방금 전",content:"오늘은 날씨가 참 좋네. 이런 날은 오래 기억하고 싶어.",likes:3,comments:[{name:"이지우",text:"그러게."}],image:""},
- {id:2,user:"haram",time:"1시간 전",content:"오랜만에 사진첩을 정리했다.\n생각보다 오래된 사진이 많다.",likes:5,comments:[],image:""},
- {id:3,user:"jiwoo",time:"3시간 전",content:"다들 오늘 뭐 해?",likes:2,comments:[],image:""},
- {id:4,user:"ian",time:"어제",content:"오늘도 별일 없이 지나갔다.",likes:1,comments:[],image:""}
+ {id:1,user:"yuna",time:"방금 전",content:"아직도 어색하당. 하람 언니는 내 글 안보이겠지 ㅜㅜ",likes:3,comments:[{name:"김주은",text:"당연히."}],image:""},
+ {id:2,user:"haram",time:"1시간 전",content:"오랜만에 유나랑 찍은 사진첩을 정리했다.\n생각보다 오래된 사진이 많네..",likes:?,comments:[],image:""},
+ {id:3,user:"juun",time:"3시간 전",content:"다들 뭐 해",likes:2,comments:[],image:""},
+ {id:4,user:"ian",time:"어제",content:"딱 한 번 오는 눈이 오늘 왔다!! 지우 언니랑 같이 보고 싶었는데",likes:1,comments:[],image:""}
 ];
 
 let posts=JSON.parse(localStorage.getItem("after_posts")||"null")||initialPosts;
