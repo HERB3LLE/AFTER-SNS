@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFTER — Social Network</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,"Noto Sans KR",sans-serif}
@@ -32,7 +33,7 @@ header{height:62px;background:#fff;border-bottom:1px solid #e8e8e8;display:flex;
 .post{margin-bottom:16px;padding:17px}
 .post-head{display:flex;align-items:center;gap:10px}
 .avatar{width:38px;height:38px;border-radius:50%;background:#e8e8e8;display:grid;place-items:center;font-size:14px;color:#555;flex-shrink:0}
-.user-name{font-size:13px;font-weight:700}
+.user-name{font-size:13px;font-weight:700;cursor:pointer}
 .user-status{font-size:10px;color:#aaa;margin-top:4px}
 .post-time{margin-left:auto;font-size:10px;color:#aaa}
 .post-content{font-size:14px;line-height:1.8;white-space:pre-wrap;margin:17px 0}
@@ -69,6 +70,7 @@ header{height:62px;background:#fff;border-bottom:1px solid #e8e8e8;display:flex;
 }
 </style>
 </head>
+
 <body>
 <header>
  <div class="logo">AFTER<span>.</span></div>
@@ -77,6 +79,7 @@ header{height:62px;background:#fff;border-bottom:1px solid #e8e8e8;display:flex;
 </header>
 
 <div class="layout">
+
  <aside class="sidebar panel">
   <div class="section-title">MENU</div>
   <div class="side-item active" onclick="showFeed()"><span>⌂</span>홈</div>
@@ -102,44 +105,114 @@ header{height:62px;background:#fff;border-bottom:1px solid #e8e8e8;display:flex;
   </div>
   <div class="footer">AFTER SOCIAL NETWORK<br>ALL RIGHTS RESERVED.</div>
  </aside>
+
 </div>
 
 <input type="file" id="file" accept="image/*">
 
 <script>
+
+// 회원 목록
 const members=[
  {id:"yuna",name:"노유나",status:"DECEASED",bio:".",initial:"노"},
  {id:"haram",name:"유하람",status:"ACTIVE",bio:"",initial:"람"},
- {id:"jiwoo",name:"김주은",status:"DECEASED",bio:"",initial:"주"},
- {id:"ian",name:"정이안",status:"DECEASED",bio:"",initial:"잉"}
+ {id:"juun",name:"김주은",status:"DECEASED",bio:"",initial:"주"},
+ {id:"ian",name:"정이안",status:"DECEASED",bio:"",initial:"잉"},
+ {id:"visitor",name:"방문자",status:"MEMBER",bio:"",initial:"방"}
 ];
 
+// 기본 게시물
 const initialPosts=[
- {id:1,user:"yuna",time:"방금 전",content:"아직도 어색하당. 하람 언니는 내 글 안보이겠지 ㅜㅜ",likes:3,comments:[{name:"김주은",text:"당연히."}],image:""},
- {id:2,user:"haram",time:"1시간 전",content:"오랜만에 유나랑 찍은 사진첩을 정리했다.\n생각보다 오래된 사진이 많네..",likes:1,comments:[],image:""},
- {id:3,user:"juun",time:"3시간 전",content:"다들 뭐 해",likes:2,comments:[],image:""},
- {id:4,user:"ian",time:"어제",content:"딱 한 번 오는 눈이 오늘 왔다!! 지우 언니랑 같이 보고 싶었는데",likes:1,comments:[],image:""}
+ {
+  id:1,
+  user:"yuna",
+  time:"방금 전",
+  content:"아직도 어색하당. 하람 언니는 내 글 안보이겠지 ㅜㅜ",
+  likes:3,
+  comments:[{name:"김주은",text:"당연히."}],
+  image:""
+ },
+ {
+  id:2,
+  user:"haram",
+  time:"1시간 전",
+  content:"오랜만에 유나랑 찍은 사진첩을 정리했다.\n생각보다 오래된 사진이 많네..",
+  likes:1,
+  comments:[],
+  image:""
+ },
+ {
+  id:3,
+  user:"juun",
+  time:"3시간 전",
+  content:"다들 뭐 해",
+  likes:2,
+  comments:[],
+  image:""
+ },
+ {
+  id:4,
+  user:"ian",
+  time:"어제",
+  content:"딱 한 번 오는 눈이 오늘 왔다!! 지우 언니랑 같이 보고 싶었는데",
+  likes:1,
+  comments:[],
+  image:""
+ }
 ];
 
-let posts=JSON.parse(localStorage.getItem("after_posts")||"null")||initialPosts;
+// 저장 데이터
+let posts=JSON.parse(localStorage.getItem("after_posts_v2")||"null")||initialPosts;
 let liked=JSON.parse(localStorage.getItem("after_liked")||"[]");
 let comments=JSON.parse(localStorage.getItem("after_comments")||"{}");
+
 let selectedImage="";
 let currentView="feed";
 
+// 이전 ID jiwoo를 juun으로 자동 변경
+posts=posts.map(p=>({
+ ...p,
+ user:p.user==="jiwoo"?"juun":p.user
+}));
+
+// 데이터 저장
 function save(){
- localStorage.setItem("after_posts",JSON.stringify(posts));
+ localStorage.setItem("after_posts_v2",JSON.stringify(posts));
  localStorage.setItem("after_liked",JSON.stringify(liked));
  localStorage.setItem("after_comments",JSON.stringify(comments));
 }
 
-function member(id){return members.find(m=>m.id===id)||{name:"방문자",initial:"방"}}
-function avatar(m){return `<div class="avatar">${m.initial}</div>`}
+// 회원 찾기
+function member(id){
+ return members.find(m=>m.id===id)||{
+  name:"방문자",
+  initial:"방",
+  status:"MEMBER",
+  bio:""
+ };
+}
 
+// 프로필 이미지
+function avatar(m){
+ return `<div class="avatar">${escapeHTML(m.initial)}</div>`;
+}
+
+// HTML 문자 처리
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+// 메인 피드
 function renderFeed(){
  currentView="feed";
- const view=document.getElementById("view");
- view.innerHTML=`
+
+ document.getElementById("view").innerHTML=`
  <div class="composer">
   <textarea id="postText" placeholder="무슨 생각을 하고 계신가요?"></textarea>
   <div id="imagePreview" style="font-size:11px;color:#999;margin:5px 0"></div>
@@ -148,52 +221,96 @@ function renderFeed(){
    <button onclick="createPost()">게시하기</button>
   </div>
  </div>
- <div id="posts"></div>`;
+ <div id="posts"></div>
+ `;
+
  renderPosts();
 }
 
+// 게시물 표시
 function renderPosts(){
  const container=document.getElementById("posts");
  if(!container)return;
+
  container.innerHTML=posts.slice().reverse().map(p=>{
   const m=member(p.user);
   const cs=comments[p.id]||p.comments||[];
-  return `<article class="post">
+
+  return `
+  <article class="post">
    <div class="post-head">
     ${avatar(m)}
-    <div><div class="user-name" onclick="showProfile('${p.user}')">${m.name}</div>
-    <div class="user-status">${m.status||"MEMBER"}</div></div>
-    <div class="post-time">${p.time}</div>
+    <div>
+     <div class="user-name" onclick="showProfile('${p.user}')">${escapeHTML(m.name)}</div>
+     <div class="user-status">${escapeHTML(m.status||"MEMBER")}</div>
+    </div>
+    <div class="post-time">${escapeHTML(p.time)}</div>
    </div>
+
    <div class="post-content">${escapeHTML(p.content)}</div>
    ${p.image?`<img class="post-image" src="${p.image}">`:""}
+
    <div class="actions">
-    <button class="${liked.includes(p.id)?"liked":""}" onclick="toggleLike(${p.id})">♡ 좋아요 ${p.likes+(liked.includes(p.id)?1:0)}</button>
+    <button class="${liked.includes(p.id)?"liked":""}" onclick="toggleLike(${p.id})">
+     ♡ 좋아요 ${p.likes+(liked.includes(p.id)?1:0)}
+    </button>
     <button onclick="toggleComments(${p.id})">댓글 ${cs.length}</button>
    </div>
+
    <div class="comment-area" id="comments-${p.id}">
-    <div>${cs.map(c=>`<div class="comment"><strong>${escapeHTML(c.name)}</strong>${escapeHTML(c.text)}</div>`).join("")}</div>
-    <div class="comment-input"><input id="comment-${p.id}" placeholder="댓글을 입력하세요"><button onclick="addComment(${p.id})">등록</button></div>
+    <div>
+     ${cs.map(c=>`
+      <div class="comment">
+       <strong>${escapeHTML(c.name)}</strong>${escapeHTML(c.text)}
+      </div>
+     `).join("")}
+    </div>
+    <div class="comment-input">
+     <input id="comment-${p.id}" placeholder="댓글을 입력하세요">
+     <button onclick="addComment(${p.id})">등록</button>
+    </div>
    </div>
-  </article>`;
+  </article>
+  `;
  }).join("");
 }
 
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
+// 게시물 작성
 function createPost(){
  const text=document.getElementById("postText").value.trim();
- if(!text&&!selectedImage){alert("내용을 입력해 주세요.");return}
- posts.push({id:Date.now(),user:"visitor",time:"방금 전",content:text,likes:0,comments:[],image:selectedImage});
- members.push({id:"visitor",name:"방문자",status:"MEMBER",bio:"",initial:"방"});
- save();selectedImage="";renderFeed();
+
+ if(!text&&!selectedImage){
+  alert("내용을 입력해 주세요.");
+  return;
+ }
+
+ posts.push({
+  id:Date.now(),
+  user:"visitor",
+  time:"방금 전",
+  content:text,
+  likes:0,
+  comments:[],
+  image:selectedImage
+ });
+
+ save();
+ selectedImage="";
+ document.getElementById("file").value="";
+ renderFeed();
+ renderNewMembers();
 }
 
+// 사진 첨부
 document.getElementById("file").addEventListener("change",e=>{
  const file=e.target.files[0];
  if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  alert("이미지 파일만 첨부할 수 있습니다.");
+  return;
+ }
+
  const reader=new FileReader();
  reader.onload=()=>{
   selectedImage=reader.result;
@@ -202,79 +319,246 @@ document.getElementById("file").addEventListener("change",e=>{
  reader.readAsDataURL(file);
 });
 
+// 좋아요
 function toggleLike(id){
- liked=liked.includes(id)?liked.filter(x=>x!==id):[...liked,id];
- save();renderPosts();
+ liked=liked.includes(id)
+  ?liked.filter(x=>x!==id)
+  :[...liked,id];
+
+ save();
+ renderPosts();
 }
+
+// 댓글 창
 function toggleComments(id){
  const el=document.getElementById("comments-"+id);
+ if(!el)return;
  el.style.display=el.style.display==="block"?"none":"block";
 }
+
+// 댓글 작성
 function addComment(id){
  const input=document.getElementById("comment-"+id);
- if(!input.value.trim())return;
+ if(!input||!input.value.trim())return;
+
  comments[id]=comments[id]||[];
- comments[id].push({name:"방문자",text:input.value.trim()});
- save();renderPosts();
- document.getElementById("comments-"+id).style.display="block";
+ comments[id].push({
+  name:"방문자",
+  text:input.value.trim()
+ });
+
+ save();
+ renderPosts();
+
+ const area=document.getElementById("comments-"+id);
+ if(area)area.style.display="block";
 }
-function showFeed(){renderFeed()}
-function focusSearch(){document.getElementById("search").focus()}
+
+// 홈
+function showFeed(){
+ document.getElementById("search").value="";
+ renderFeed();
+}
+
+// 검색창
+function focusSearch(){
+ document.getElementById("search").focus();
+}
+
+// 회원 프로필
 function showProfile(id){
  const m=member(id);
  currentView="profile";
  const mine=posts.filter(p=>p.user===id);
+
  document.getElementById("view").innerHTML=`
  <div class="profile">
-  <div class="profile-top">${avatar(m)}
-   <div><h2>${m.name}</h2><p>${m.status||"MEMBER"}</p></div>
+  <div class="profile-top">
+   ${avatar(m)}
+   <div>
+    <h2>${escapeHTML(m.name)}</h2>
+    <p>${escapeHTML(m.status||"MEMBER")}</p>
+   </div>
   </div>
-  <div class="profile-info">${m.bio||"아직 자기소개가 없습니다."}<br>
+  <div class="profile-info">
+   ${escapeHTML(m.bio||"아직 자기소개가 없습니다.")}<br>
    게시물 ${mine.length}개<br>
    가입 정보 : 등록된 회원
   </div>
  </div>
- <div id="posts"></div>`;
- renderPosts();
- const ids=mine.map(p=>p.id);
- document.getElementById("posts").innerHTML=posts.filter(p=>ids.includes(p.id)).slice().reverse().map(p=>{
-  return `<article class="post"><div class="post-head">${avatar(m)}<b class="user-name">${m.name}</b><span class="post-time">${p.time}</span></div><div class="post-content">${escapeHTML(p.content)}</div>${p.image?`<img class="post-image" src="${p.image}">`:""}</article>`;
+ <div id="profilePosts"></div>
+ `;
+
+ const container=document.getElementById("profilePosts");
+
+ container.innerHTML=mine.slice().reverse().map(p=>{
+  const cs=comments[p.id]||p.comments||[];
+
+  return `
+  <article class="post">
+   <div class="post-head">
+    ${avatar(m)}
+    <b class="user-name">${escapeHTML(m.name)}</b>
+    <span class="post-time">${escapeHTML(p.time)}</span>
+   </div>
+
+   <div class="post-content">${escapeHTML(p.content)}</div>
+   ${p.image?`<img class="post-image" src="${p.image}">`:""}
+
+   <div class="actions">
+    <button class="${liked.includes(p.id)?"liked":""}" onclick="toggleLikeFromProfile('${id}',${p.id})">
+     ♡ 좋아요 ${p.likes+(liked.includes(p.id)?1:0)}
+    </button>
+    <button onclick="toggleProfileComments(${p.id})">댓글 ${cs.length}</button>
+   </div>
+
+   <div class="comment-area" id="comments-${p.id}">
+    <div>
+     ${cs.map(c=>`
+      <div class="comment">
+       <strong>${escapeHTML(c.name)}</strong>${escapeHTML(c.text)}
+      </div>
+     `).join("")}
+    </div>
+    <div class="comment-input">
+     <input id="comment-${p.id}" placeholder="댓글을 입력하세요">
+     <button onclick="addCommentFromProfile('${id}',${p.id})">등록</button>
+    </div>
+   </div>
+  </article>
+  `;
  }).join("")||'<div class="empty">게시물이 없습니다.</div>';
 }
-function showMyProfile(){showProfile("visitor")}
+
+// 프로필에서 좋아요
+function toggleLikeFromProfile(id,postId){
+ liked=liked.includes(postId)
+  ?liked.filter(x=>x!==postId)
+  :[...liked,postId];
+
+ save();
+ showProfile(id);
+}
+
+// 프로필 댓글 창
+function toggleProfileComments(id){
+ const el=document.getElementById("comments-"+id);
+ if(!el)return;
+ el.style.display=el.style.display==="block"?"none":"block";
+}
+
+// 프로필에서 댓글 작성
+function addCommentFromProfile(id,postId){
+ const input=document.getElementById("comment-"+postId);
+ if(!input||!input.value.trim())return;
+
+ comments[postId]=comments[postId]||[];
+ comments[postId].push({
+  name:"방문자",
+  text:input.value.trim()
+ });
+
+ save();
+ showProfile(id);
+
+ const area=document.getElementById("comments-"+postId);
+ if(area)area.style.display="block";
+}
+
+// 내 프로필
+function showMyProfile(){
+ showProfile("visitor");
+}
+
+// 회원 목록
 function showAllMembers(){
  currentView="members";
- document.getElementById("view").innerHTML='<div class="panel" style="padding:20px"><h3 style="font-size:14px">회원 목록</h3><div id="memberList"></div></div>';
- renderMembers(members);
+
+ document.getElementById("view").innerHTML=`
+ <div class="panel" style="padding:20px">
+  <h3 style="font-size:14px">회원 목록</h3>
+  <div id="memberList"></div>
+ </div>
+ `;
+
+ renderMembers(members.filter(m=>m.id!=="visitor"));
 }
+
+// 회원 표시
 function renderMembers(list){
  const el=document.getElementById("memberList");
  if(!el)return;
- el.innerHTML=list.map(m=>`<div class="member" onclick="showProfile('${m.id}')">${avatar(m)}<div><div class="member-name">${m.name}</div><div class="member-state">${m.status||"MEMBER"}</div></div></div>`).join("")||"검색 결과가 없습니다.";
+
+ el.innerHTML=list.map(m=>`
+  <div class="member" onclick="showProfile('${m.id}')">
+   ${avatar(m)}
+   <div>
+    <div class="member-name">${escapeHTML(m.name)}</div>
+    <div class="member-state">${escapeHTML(m.status||"MEMBER")}</div>
+   </div>
+  </div>
+ `).join("")||'<div class="empty">검색 결과가 없습니다.</div>';
 }
+
+// 회원 검색
 function searchMembers(){
  const q=document.getElementById("search").value.trim();
- if(!q)return;
+
+ if(!q){
+  if(currentView==="search")showFeed();
+  return;
+ }
+
  currentView="search";
- document.getElementById("view").innerHTML='<div class="panel" style="padding:20px"><h3 style="font-size:14px">검색 결과</h3><div id="memberList"></div></div>';
+
+ document.getElementById("view").innerHTML=`
+ <div class="panel" style="padding:20px">
+  <h3 style="font-size:14px">검색 결과</h3>
+  <div id="memberList"></div>
+ </div>
+ `;
+
  renderMembers(members.filter(m=>m.name.includes(q)));
 }
+
+// 알림
 function showNotifications(){
+ currentView="notifications";
+
  document.getElementById("view").innerHTML=`
  <div class="panel" style="padding:22px">
- <div class="section-title">NOTIFICATIONS</div>
- <div style="font-size:13px;line-height:2.2">
- <p>새로운 회원이 등록되었습니다.</p>
- <p><b>노유나</b> 님이 AFTER에 등록되었습니다.</p>
- <p><b>유하람</b> 님의 계정이 확인되었습니다.</p>
- </div></div>`;
+  <div class="section-title">NOTIFICATIONS</div>
+  <div style="font-size:13px;line-height:2.2">
+   <p>새로운 회원이 등록되었습니다.</p>
+   <p><b>노유나</b> 님이 AFTER에 등록되었습니다.</p>
+   <p><b>유하람</b> 님의 계정이 확인되었습니다.</p>
+  </div>
+ </div>
+ `;
 }
+
+// 신규 회원
 function renderNewMembers(){
- document.getElementById("newMembers").innerHTML=members.slice(0,4).map(m=>`<div class="member" onclick="showProfile('${m.id}')">${avatar(m)}<div><div class="member-name">${m.name}</div><div class="member-state">${m.status}</div></div></div>`).join("");
- document.getElementById("memberCount").textContent=String(members.length).padStart(2,"0");
+ document.getElementById("newMembers").innerHTML=
+ members.filter(m=>m.id!=="visitor").slice(0,4).map(m=>`
+  <div class="member" onclick="showProfile('${m.id}')">
+   ${avatar(m)}
+   <div>
+    <div class="member-name">${escapeHTML(m.name)}</div>
+    <div class="member-state">${escapeHTML(m.status)}</div>
+   </div>
+  </div>
+ `).join("");
+
+ document.getElementById("memberCount").textContent=
+ String(members.filter(m=>m.id!=="visitor").length).padStart(2,"0");
 }
+
+// 첫 화면
+save();
 renderNewMembers();
 renderFeed();
+
 </script>
 </body>
 </html>
