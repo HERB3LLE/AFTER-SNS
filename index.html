@@ -98,7 +98,7 @@ header{height:62px;background:#fff;border-bottom:1px solid #e8e8e8;display:flex;
   <div id="newMembers"></div>
   <div class="section-title" style="margin-top:28px">NETWORK STATUS</div>
   <div style="font-size:12px;color:#777;line-height:2">
-   <div>REGISTERED MEMBERS <b id="memberCount">05</b></div>
+   <div>REGISTERED MEMBERS <b id="memberCount">06</b></div>
    <div>NETWORK STATUS <span style="color:#78977d">● ONLINE</span></div>
   </div>
   <div class="footer">AFTER SOCIAL NETWORK<br>ALL RIGHTS RESERVED.</div>
@@ -169,13 +169,19 @@ const initialPosts=[
  }
 ];
 
-// 저장 데이터
+// 저장 데이터 불러오기
 let posts=JSON.parse(localStorage.getItem("after_posts_v2")||"null")||initialPosts;
 let liked=JSON.parse(localStorage.getItem("after_liked")||"[]");
 let comments=JSON.parse(localStorage.getItem("after_comments")||"{}");
 
 let selectedImage="";
 let currentView="feed";
+
+// 저장된 게시물에 최지우 글이 없다면 추가
+if(!posts.some(p=>p.id===6)){
+ const jiwooPost=initialPosts.find(p=>p.id===6);
+ posts.push(jiwooPost);
+}
 
 // 데이터 저장
 function save(){
